@@ -25,11 +25,13 @@ class LeafNode(HTMLNode):
         if self.value is None:
             raise ValueError("No text!")
         if self.tag is not None:
-            return (
-                f'<{self.tag} href="{self.props["href"]}">{self.value}</{self.tag}>'
-                if self.props is not None
-                else f"<{self.tag}>{self.value}</{self.tag}>"
-            )
+            if self.props is not None:
+                return (
+                    f'<{self.tag} href="{self.props["href"]}">{self.value}</{self.tag}>'
+                    if "href" in self.props
+                    else f'<{self.tag} src="{self.props["src"]}" alt="{self.props["alt"]}">'
+                )
+            return f"<{self.tag}>{self.value}</{self.tag}>"
         return self.value
 
     def __repr__(self):
