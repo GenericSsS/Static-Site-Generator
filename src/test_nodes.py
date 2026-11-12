@@ -1,6 +1,7 @@
 import unittest
 
 from htmlnode import HTMLNode, LeafNode, ParentNode
+from nodemaker import split_nodes_delimiter
 from textnode import TextNode, TextType, text_node_to_html_node
 
 
@@ -30,10 +31,7 @@ class TestNodes(unittest.TestCase):
     def test_props_to_html(self):
         self.assertEqual(
             HTMLNode(
-                props={
-                    "href": "https://www.google.com",
-                    "target": "_blank",
-                }
+                props={"href": "https://www.google.com", "target": "_blank"}
             ).props_to_html(),
             ' href="https://www.google.com" target="_blank"',
         )
@@ -90,6 +88,71 @@ class TestNodes(unittest.TestCase):
             ).to_html(),
             '<img src="Insert Link Here" alt="Cool photo">',
         )
+
+    def test_split_nodes_delimitter(self):
+        self.assertEqual(
+            split_nodes_delimiter(
+                [TextNode("This is text with a `code block` word", TextType.PLAIN)],
+                "`",
+                TextType.CODE,
+            ),
+            [
+                TextNode("This is text with a ", TextType.PLAIN),
+                TextNode("code block", TextType.CODE),
+                TextNode(" word", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_delimiter(
+                [TextNode("This is text with an _italic_ word", TextType.PLAIN)],
+                "_",
+                TextType.ITALIC,
+            ),
+            [
+                TextNode("This is text with an ", TextType.PLAIN),
+                TextNode("italic", TextType.ITALIC),
+                TextNode(" word", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_delimiter(
+                [TextNode("Now the bold word is at the **edge!**", TextType.PLAIN)],
+                "**",
+                TextType.BOLD,
+            ),
+            [
+                TextNode("Now the bold word is at the ", TextType.PLAIN),
+                TextNode("edge!", TextType.BOLD),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_delimiter(
+                [
+                    TextNode("And **now**, there's", TextType.PLAIN),
+                    TextNode("multiple **nodes** to filter!", TextType.PLAIN),
+                ],
+                "**",
+                TextType.BOLD,
+            ),
+            [
+                TextNode("And ", TextType.PLAIN),
+                TextNode("now", TextType.BOLD),
+                TextNode(", there's", TextType.PLAIN),
+                TextNode("multiple ", TextType.PLAIN),
+                TextNode("nodes", TextType.BOLD),
+                TextNode(" to filter!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_delimiter(
+                [TextNode("Preprocessed text", TextType.BOLD)], "_", TextType.ITALIC
+            ),
+            [TextNode("Preprocessed text", TextType.BOLD)],
+        )
+        with self.assertRaises(ValueError):
+            split_nodes_delimiter(
+                [TextNode("open **delimiter", TextType.PLAIN)], "**", TextType.BOLD
+            )
 
 
 if __name__ == "__main__":
