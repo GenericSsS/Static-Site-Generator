@@ -1,7 +1,11 @@
 import unittest
 
 from htmlnode import HTMLNode, LeafNode, ParentNode
-from nodemaker import split_nodes_delimiter
+from nodemaker import (
+    extract_markdown_images,
+    extract_markdown_links,
+    split_nodes_delimiter,
+)
 from textnode import TextNode, TextType, text_node_to_html_node
 
 
@@ -153,6 +157,52 @@ class TestNodes(unittest.TestCase):
             split_nodes_delimiter(
                 [TextNode("open **delimiter", TextType.PLAIN)], "**", TextType.BOLD
             )
+
+    def test_extract_markdown_images(self):
+        self.assertListEqual(
+            extract_markdown_images(
+                "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
+            ),
+            [("image", "https://i.imgur.com/zjjcJKZ.png")],
+        )
+        self.assertEqual(
+            extract_markdown_images(
+                "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+            ),
+            [
+                ("rick roll", "https://i.imgur.com/aKaOqIh.gif"),
+                ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg"),
+            ],
+        )
+        self.assertListEqual(
+            extract_markdown_images(
+                "This is text with a [link](https://i.imgur.com/zjjcJKZ.png)"
+            ),
+            [],
+        )
+
+    def test_extract_markdown_links(self):
+        self.assertListEqual(
+            extract_markdown_links(
+                "This is text with a [link](https://i.imgur.com/zjjcJKZ.png)"
+            ),
+            [("link", "https://i.imgur.com/zjjcJKZ.png")],
+        )
+        self.assertEqual(
+            extract_markdown_links(
+                "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
+            ),
+            [
+                ("to boot dev", "https://www.boot.dev"),
+                ("to youtube", "https://www.youtube.com/@bootdotdev"),
+            ],
+        )
+        self.assertListEqual(
+            extract_markdown_links(
+                "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
+            ),
+            [],
+        )
 
 
 if __name__ == "__main__":
