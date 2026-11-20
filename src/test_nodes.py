@@ -5,6 +5,8 @@ from nodemaker import (
     extract_markdown_images,
     extract_markdown_links,
     split_nodes_delimiter,
+    split_nodes_image,
+    split_nodes_link,
 )
 from textnode import TextNode, TextType, text_node_to_html_node
 
@@ -132,6 +134,39 @@ class TestNodes(unittest.TestCase):
         self.assertEqual(
             split_nodes_delimiter(
                 [
+                    TextNode(
+                        "**Now** the bold word is at the other edge!", TextType.PLAIN
+                    )
+                ],
+                "**",
+                TextType.BOLD,
+            ),
+            [
+                TextNode("Now", TextType.BOLD),
+                TextNode(" the bold word is at the other edge!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_delimiter(
+                [
+                    TextNode(
+                        "Wow, **two** bolded words in **one** TextNode!", TextType.PLAIN
+                    )
+                ],
+                "**",
+                TextType.BOLD,
+            ),
+            [
+                TextNode("Wow, ", TextType.PLAIN),
+                TextNode("two", TextType.BOLD),
+                TextNode(" bolded words in ", TextType.PLAIN),
+                TextNode("one", TextType.BOLD),
+                TextNode(" TextNode!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_delimiter(
+                [
                     TextNode("And **now**, there's", TextType.PLAIN),
                     TextNode("multiple **nodes** to filter!", TextType.PLAIN),
                 ],
@@ -202,6 +237,158 @@ class TestNodes(unittest.TestCase):
                 "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)"
             ),
             [],
+        )
+
+    def test_split_images(self):
+        self.assertEqual(
+            split_nodes_image(
+                [
+                    TextNode(
+                        "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) in the middle",
+                        TextType.PLAIN,
+                    )
+                ]
+            ),
+            [
+                TextNode("This is text with an ", TextType.PLAIN),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" in the middle", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_image(
+                [
+                    TextNode(
+                        "Wow, ![two](https://i.imgur.com/zjjcJKZ.png) images in ![one](https://i.imgur.com/3elNhQu.png) TextNode!",
+                        TextType.PLAIN,
+                    )
+                ]
+            ),
+            [
+                TextNode("Wow, ", TextType.PLAIN),
+                TextNode("two", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" images in ", TextType.PLAIN),
+                TextNode("one", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"),
+                TextNode(" TextNode!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_image(
+                [
+                    TextNode(
+                        "And ![now](https://i.imgur.com/zjjcJKZ.png), there's",
+                        TextType.PLAIN,
+                    ),
+                    TextNode(
+                        "multiple ![nodes](https://i.imgur.com/3elNhQu.png) to filter!",
+                        TextType.PLAIN,
+                    ),
+                ]
+            ),
+            [
+                TextNode("And ", TextType.PLAIN),
+                TextNode("now", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(", there's", TextType.PLAIN),
+                TextNode("multiple ", TextType.PLAIN),
+                TextNode("nodes", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png"),
+                TextNode(" to filter!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_image(
+                [
+                    TextNode(
+                        "This is text with a [link](https://i.imgur.com/zjjcJKZ.png) in the middle",
+                        TextType.PLAIN,
+                    )
+                ]
+            ),
+            [
+                TextNode(
+                    "This is text with a [link](https://i.imgur.com/zjjcJKZ.png) in the middle",
+                    TextType.PLAIN,
+                )
+            ],
+        )
+        self.assertEqual(
+            split_nodes_image([TextNode("Preprocessed text", TextType.PLAIN)]),
+            [TextNode("Preprocessed text", TextType.PLAIN)],
+        )
+
+    def test_split_links(self):
+        self.assertEqual(
+            split_nodes_link(
+                [
+                    TextNode(
+                        "This is text with a [link](https://i.imgur.com/zjjcJKZ.png) in the middle",
+                        TextType.PLAIN,
+                    )
+                ]
+            ),
+            [
+                TextNode("This is text with a ", TextType.PLAIN),
+                TextNode("link", TextType.LINK, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" in the middle", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_link(
+                [
+                    TextNode(
+                        "Wow, [two](https://i.imgur.com/zjjcJKZ.png) links in [one](https://i.imgur.com/3elNhQu.png) TextNode!",
+                        TextType.PLAIN,
+                    )
+                ]
+            ),
+            [
+                TextNode("Wow, ", TextType.PLAIN),
+                TextNode("two", TextType.LINK, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" links in ", TextType.PLAIN),
+                TextNode("one", TextType.LINK, "https://i.imgur.com/3elNhQu.png"),
+                TextNode(" TextNode!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_link(
+                [
+                    TextNode(
+                        "And [now](https://i.imgur.com/zjjcJKZ.png), there's",
+                        TextType.PLAIN,
+                    ),
+                    TextNode(
+                        "multiple [nodes](https://i.imgur.com/3elNhQu.png) to filter!",
+                        TextType.PLAIN,
+                    ),
+                ]
+            ),
+            [
+                TextNode("And ", TextType.PLAIN),
+                TextNode("now", TextType.LINK, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(", there's", TextType.PLAIN),
+                TextNode("multiple ", TextType.PLAIN),
+                TextNode("nodes", TextType.LINK, "https://i.imgur.com/3elNhQu.png"),
+                TextNode(" to filter!", TextType.PLAIN),
+            ],
+        )
+        self.assertEqual(
+            split_nodes_link(
+                [
+                    TextNode(
+                        "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) in the middle",
+                        TextType.PLAIN,
+                    )
+                ]
+            ),
+            [
+                TextNode(
+                    "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) in the middle",
+                    TextType.PLAIN,
+                )
+            ],
+        )
+        self.assertEqual(
+            split_nodes_link([TextNode("Preprocessed text", TextType.PLAIN)]),
+            [TextNode("Preprocessed text", TextType.PLAIN)],
         )
 
 
