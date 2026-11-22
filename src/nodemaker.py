@@ -6,14 +6,18 @@ from textnode import TextNode, TextType
 def split_nodes_delimiter(old_nodes, delimiter, text_type):
     new_nodes = []
     for node in old_nodes:
-        if node.text.count(delimiter) % 2 == 1:
+        if isinstance(node, TextNode) and node.text_type != TextType.PLAIN:
+            new_nodes.append(node)
+            continue
+        raw_text = node.text if isinstance(node, TextNode) else node
+        if raw_text.count(delimiter) % 2 == 1:
             raise ValueError("Unclosed delimitters!")
-        split_text = node.text.split(delimiter)
+        split_text = raw_text.split(delimiter)
         for i, text in enumerate(split_text):
             split_text[i] = (
                 TextNode(text, text_type)
                 if i % 2 == 1
-                else TextNode(text, node.text_type)
+                else TextNode(text, TextType.PLAIN)
             )
         new_nodes.extend(list(filter(lambda x: x.text != "", split_text)))
     return new_nodes
@@ -79,3 +83,19 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
         if original_text != "":
             new_nodes.append(TextNode(original_text, TextType.PLAIN))
     return new_nodes
+
+
+def text_to_textnodes(text):
+    return split_nodes_image(
+        split_nodes_link(
+            split_nodes_delimiter(
+                split_nodes_delimiter(
+                    split_nodes_delimiter([text], "`", TextType.CODE),
+                    "_",
+                    TextType.ITALIC,
+                ),
+                "**",
+                TextType.BOLD,
+            )
+        )
+    )
