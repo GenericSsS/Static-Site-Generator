@@ -1,5 +1,6 @@
 import unittest
 
+from blockmaker import markdown_to_blocks
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from nodemaker import (
     extract_markdown_images,
@@ -412,6 +413,51 @@ class TestNodes(unittest.TestCase):
                 TextNode("link", TextType.LINK, "https://boot.dev"),
             ],
         )
+
+
+class TestBlocks(unittest.TestCase):
+    def test_markdown_to_blocks(self):
+        self.assertEqual(
+            markdown_to_blocks("""
+This is **bolded** paragraph
+
+This is another paragraph with _italic_ text and `code` here
+This is the same paragraph on a new line
+
+- This is a list
+- with items"""),
+            [
+                "This is **bolded** paragraph",
+                "This is another paragraph with _italic_ text and `code` here\nThis is the same paragraph on a new line",
+                "- This is a list\n- with items",
+            ],
+        )
+        self.assertEqual(
+            markdown_to_blocks("""
+ONE BILLION NEWLINES
+
+
+
+
+
+
+
+
+
+
+BOTTOM TEXT"""),
+            ["ONE BILLION NEWLINES", "BOTTOM TEXT"],
+        )
+        self.assertEqual(
+            markdown_to_blocks("""
+This is markdown
+
+            with leading
+
+and trailing whitespace.             """),
+            ["This is markdown", "with leading", "and trailing whitespace."],
+        )
+        self.assertEqual(markdown_to_blocks(""), [])
 
 
 if __name__ == "__main__":
