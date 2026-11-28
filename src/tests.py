@@ -1,6 +1,6 @@
 import unittest
 
-from blockmaker import markdown_to_blocks
+from blockmaker import BlockType, block_to_block_type, markdown_to_blocks
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from nodemaker import (
     extract_markdown_images,
@@ -458,6 +458,63 @@ and trailing whitespace.             """),
             ["This is markdown", "with leading", "and trailing whitespace."],
         )
         self.assertEqual(markdown_to_blocks(""), [])
+
+    def test_block_to_blocktype(self):
+        self.assertEqual(block_to_block_type("#### This is a header"), BlockType.HEAD)
+        self.assertEqual(
+            block_to_block_type(
+                """```
+This is a code block
+This should return CODE```"""
+            ),
+            BlockType.CODE,
+        )
+        self.assertEqual(
+            block_to_block_type(
+                """> This is a quote block
+>This should return QUOTE"""
+            ),
+            BlockType.QUOTE,
+        )
+        self.assertEqual(
+            block_to_block_type(
+                """- This is an unordered list
+- This should return UNORDER"""
+            ),
+            BlockType.UNORDER,
+        )
+        self.assertEqual(
+            block_to_block_type(
+                """1. This is an ordered list
+2. Each line will be analyzed seperately
+3. This should return ORDER"""
+            ),
+            BlockType.ORDER,
+        )
+        self.assertEqual(block_to_block_type("#####False header"), BlockType.PARA)
+        self.assertEqual(block_to_block_type("```False code```"), BlockType.PARA)
+        self.assertEqual(
+            block_to_block_type(
+                """-This is a false list
+-This should return PARA"""
+            ),
+            BlockType.PARA,
+        )
+        self.assertEqual(
+            block_to_block_type(
+                """1.This is a false ordered list
+2.This should return PARA"""
+            ),
+            BlockType.PARA,
+        )
+        self.assertEqual(
+            block_to_block_type(
+                """1. This is another false ordered list
+3. The numbers are out of order
+2. This should return PARA"""
+            ),
+            BlockType.PARA,
+        )
 
 
 if __name__ == "__main__":
