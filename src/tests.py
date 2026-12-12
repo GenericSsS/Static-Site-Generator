@@ -1,6 +1,11 @@
 import unittest
 
-from blockmaker import BlockType, block_to_block_type, markdown_to_blocks
+from blockmaker import (
+    BlockType,
+    block_to_block_type,
+    markdown_to_blocks,
+    markdown_to_html_node,
+)
 from htmlnode import HTMLNode, LeafNode, ParentNode
 from nodemaker import (
     extract_markdown_images,
@@ -514,6 +519,14 @@ This should return CODE```"""
 2. This should return PARA"""
             ),
             BlockType.PARA,
+        )
+
+    def test_markdown_to_html_node(self):
+        self.assertEqual(
+            markdown_to_html_node(
+                "# TEST\n\nThis is a test for the _markdown to html node_ function.\nIt should **hopefully** return a node with proper [HTML](https://en.wikipedia.org/wiki/HTML) syntax.\n\n## OUTPUT\n\nIf this function works, it will:\n\n1. Separate the markdown into various blocks.\n2. Transform the markdown syntax into _HTML syntax_.\n3. Wrap everything up into one HTMLNode.\n4. **Not crash spectacularly.**\n\n### CODE BLOCKS\n\nCode blocks need to he handled differently from other blocks.\n\n```\nFor instance, this code block should have **no** parsing done to it.\nEven though there are _various_ cases of special syntax```"
+            ).to_html(),
+            '<div><h1>TEST</h1><p>This is a test for the <i>markdown to html node</i> function. It should <b>hopefully</b> return a node with proper <a href="https://en.wikipedia.org/wiki/HTML">HTML</a> syntax.</p><h2>OUTPUT</h2><p>If this function works, it will:</p><ol><li>Separate the markdown into various blocks.</li><li>Transform the markdown syntax into <i>HTML syntax</i>.</li><li>Wrap everything up into one HTMLNode.</li><li><b>Not crash spectacularly.</b></li></ol><h3>CODE BLOCKS</h3><p>Code blocks need to he handled differently from other blocks.</p><pre><code>For instance, this code block should have **no** parsing done to it.\nEven though there are _various_ cases of special syntax</code></pre></div>',
         )
 
 
