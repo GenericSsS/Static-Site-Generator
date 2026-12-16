@@ -1,12 +1,8 @@
-from textnode import TextNode, TextType
+from generator import migrate
 
 
 def main():
-    print(
-        repr(
-            TextNode("This is some anchor text", TextType.LINK, "https://www.boot.dev")
-        )
-    )
+    migrate("static", "public")
 
 
 if __name__ == "__main__":
