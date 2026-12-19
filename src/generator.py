@@ -1,5 +1,8 @@
 import os
+import re
 import shutil
+
+from markdown_refactor import markdown_to_html_node
 
 
 def migrate(source, destination):
@@ -20,3 +23,23 @@ def recursive_migrate(files, source, destination):
         else:
             os.makedirs(destination, exist_ok=True)
             shutil.copy(file_path, destination)
+
+
+def extract_title(markdown):
+    title = re.search(r"(?<!#)# (.*)", markdown)
+    if title:
+        return title.group(1)
+    raise ValueError("No title!")
+
+
+def generate_page(from_path, template_path, dest_path):
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+    if not os.path.exists(dest_path):
+        os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    with open(from_path) as f, open(template_path) as t, open(dest_path, "w") as file:
+        markdown = f.read()
+        file.write(
+            t.read()
+            .replace("{{ Title }}", extract_title(markdown))
+            .replace("{{ Content }}", markdown_to_html_node(markdown).to_html())
+        )
