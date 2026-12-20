@@ -1,6 +1,7 @@
 import os
 import re
 import shutil
+from pathlib import Path
 
 from markdown_refactor import markdown_to_html_node
 
@@ -30,6 +31,22 @@ def extract_title(markdown):
     if title:
         return title.group(1)
     raise ValueError("No title!")
+
+
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+    for thing in os.listdir(dir_path_content):
+        if os.path.isfile(os.path.join(dir_path_content, thing)):
+            generate_page(
+                os.path.join(dir_path_content, thing),
+                template_path,
+                str(Path(os.path.join(dest_dir_path, thing)).with_suffix(".html")),
+            )
+        else:
+            generate_pages_recursive(
+                os.path.join(dir_path_content, thing),
+                template_path,
+                os.path.join(dest_dir_path, thing),
+            )
 
 
 def generate_page(from_path, template_path, dest_path):
