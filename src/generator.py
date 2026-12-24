@@ -7,7 +7,10 @@ from markdown_refactor import markdown_to_html_node
 
 
 def migrate(source, destination):
-    shutil.rmtree(destination)
+    try:
+        shutil.rmtree(destination)
+    except:
+        pass
     os.mkdir(destination)
     recursive_migrate(os.listdir(source), source, f"{destination}/")
 
@@ -33,23 +36,25 @@ def extract_title(markdown):
     raise ValueError("No title!")
 
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     for thing in os.listdir(dir_path_content):
         if os.path.isfile(os.path.join(dir_path_content, thing)):
             generate_page(
                 os.path.join(dir_path_content, thing),
                 template_path,
                 str(Path(os.path.join(dest_dir_path, thing)).with_suffix(".html")),
+                basepath,
             )
         else:
             generate_pages_recursive(
                 os.path.join(dir_path_content, thing),
                 template_path,
                 os.path.join(dest_dir_path, thing),
+                basepath,
             )
 
 
-def generate_page(from_path, template_path, dest_path):
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
     if not os.path.exists(dest_path):
         os.makedirs(os.path.dirname(dest_path), exist_ok=True)
@@ -59,4 +64,6 @@ def generate_page(from_path, template_path, dest_path):
             t.read()
             .replace("{{ Title }}", extract_title(markdown))
             .replace("{{ Content }}", markdown_to_html_node(markdown).to_html())
+            .replace('href="/', f'href"={basepath}')
+            .replace('src="/', f'src"={basepath}')
         )
