@@ -64,6 +64,6 @@ def generate_page(from_path, template_path, dest_path, basepath):
             t.read()
             .replace("{{ Title }}", extract_title(markdown))
             .replace("{{ Content }}", markdown_to_html_node(markdown).to_html())
-            .replace('href="/', f'href"={basepath}')
-            .replace('src="/', f'src"={basepath}')
+            .replace('href="/', f'href="{basepath}')
+            .replace('src="/', f'src="{basepath}')
         )
